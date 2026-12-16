@@ -2,7 +2,7 @@
 
 网易云音乐 Android 客户端的 LSPosed 体验优化模块：去广告、精简界面、收敛弹窗、隐私加固。
 
-> 当前版本 **2.4.21**（versionCode 33）。适配网易云音乐 **9.6.08 / 9.6.13 / 9.6.15 / 9.6.20 / 9.6.22 / 9.6.30 / 9.6.35 / 9.6.40**（versionCode 9006008 / 9006013 / 9006015 / 9006020 / 9006022 / 9006030 / 9006035 / 9006040）。
+> 当前版本 **2.4.22**（versionCode 34）。适配网易云音乐 **9.6.08 / 9.6.13 / 9.6.15 / 9.6.20 / 9.6.22 / 9.6.30 / 9.6.35 / 9.6.40 / 9.6.43**（versionCode 9006008 / 9006013 / 9006015 / 9006020 / 9006022 / 9006030 / 9006035 / 9006040 / 9006043）。
 > 与网易官方无任何关联，仅供学习研究和个人设备使用。
 
 **主平台**：[CodeFloe](https://codefloe.com/quiet-tools/cloudmusictool) ｜ **项目主页**：[quiet-tools.codefloe.page](https://quiet-tools.codefloe.page/) ｜ **下载**：[Releases](https://codefloe.com/quiet-tools/cloudmusictool/releases) ｜ **通知**：[Telegram](https://t.me/yigenhuobah) ｜ **反馈**：[Issues](https://codefloe.com/quiet-tools/cloudmusictool/issues/new)
@@ -16,7 +16,7 @@
 
 | 项 | 值 |
 |---|---|
-| 目标应用 | `com.netease.cloudmusic` **9.6.08 / 9.6.13 / 9.6.15 / 9.6.20 / 9.6.22 / 9.6.30 / 9.6.35 / 9.6.40** (versionCode 9006008 / 9006013 / 9006015 / 9006020 / 9006022 / 9006030 / 9006035 / 9006040) |
+| 目标应用 | `com.netease.cloudmusic` **9.6.08 / 9.6.13 / 9.6.15 / 9.6.20 / 9.6.22 / 9.6.30 / 9.6.35 / 9.6.40 / 9.6.43** (versionCode 9006008 / 9006013 / 9006015 / 9006020 / 9006022 / 9006030 / 9006035 / 9006040 / 9006043) |
 | 模块包名 | `io.github.yigenhuobah.cloudmusictool` |
 | Xposed API | libxposed API 102（`minApiVersion=102` / `targetApiVersion=102`） |
 | 系统要求 | Android 10+（minSdk 29） |
@@ -40,7 +40,8 @@ profile 的版本交集，缺失时该功能在设置页置灰并标注「当前
 | 9.6.22 | 9006022 | 冻结 | 34 | — |
 | 9.6.30 | 9006030 | 冻结 | 34 | — |
 | 9.6.35 | 9006035 | 冻结 | 34 | — |
-| 9.6.40 | 9006040 | 最新 | 34 | — |
+| 9.6.40 | 9006040 | 冻结 | 34 | — |
+| 9.6.43 | 9006043 | 最新 | 34 | — |
 <!-- END:VERSION_MATRIX -->
 
 ## 安装
@@ -181,7 +182,8 @@ bash tools/release.sh --host-apk /path/to/base.apk --dexsql /path/to/dexsql
 ## 已知限制
 
 - **安装包签名校验**：启动时核对 APK 签名证书与内置指纹；签名不符会首次启动警告一次（不阻断功能）。该校验只能提示二次打包，恶意修改仍可移除，请优先从 CodeFloe Releases / Telegram 频道下载。
-- **适配版本：9.6.08 / 9.6.13 / 9.6.15 / 9.6.20 / 9.6.22 / 9.6.30 / 9.6.35 / 9.6.40**。其他版本 fail-open 到最新 profile（`verified=false`）继续挂载，功能可能失效；设置页显示未适配横幅，缺少依赖挂载点的功能会置灰并标注「当前宿主版本不可用」。锚点表本身不可用时才回退硬编码挂载点。
+- **适配版本：9.6.08 / 9.6.13 / 9.6.15 / 9.6.20 / 9.6.22 / 9.6.30 / 9.6.35 / 9.6.40 / 9.6.43**。其他版本 fail-open 到最新 profile（`verified=false`）继续挂载，功能可能失效；设置页显示未适配横幅，缺少依赖挂载点的功能会置灰并标注「当前宿主版本不可用」。锚点表本身不可用时才回退硬编码挂载点。
+- **9.6.43 适配状态**：2026-12-16 对 9.6.43 base.apk 完成全量静态体检，140/140 挂载点 OK、17/17 DexKit 锚点（22 个字符串）OK、0 GONE（APK sha256 `59de8c33…`）。9 个 DexKit 字符串全部仍在，无 `remove`，25 条坐标覆盖（23 条坐标缺失 + UI-05 `SettingActivity` T8/U8 语义漂移）：AD-01 `u40.v0#e` → `v40.v0#e`；AD-07 `CommentAdapter#x1` → `w1`；AD-09 `PodcastVideoAdHelperImpl#B` → `A`；UI-01 `bv0.g#x` → `cv0.g#x`；UI-04 `BaseArkV3Fragment` 的 `Qc/Yc/kc` → `Rc/Zc/lc`、`oq.h#X0` → `oq.h#W0`；UI-05 `SettingActivity#T8/U8` → `U8/T8`（`showNoteAtBottomTab`/`showFMAtBottomTab` 轮换）、`fg0.d#c`、`hg0.h#h`、`hg0.p$a#z`；UI-07 `zo2.c#checkAndShowYouthDialog`；UI-08 `SettingActivity#W8` → `V8`、`utils.wn` → `utils.co`（`m0`/`L`）、`ps0.d#a/d` → `qs0.d#a/d`、`ss0.r#j`、`iu0.j#c`；UI-09 `utils.co#L`；EN-01 `zc2.d$a#y` → `cd2.d$a#y`、`zc2.e#g/s` → `cd2.e#g/s`、`utils.eh#s` → `utils.kh#s`。9.6.40 及更早的 profile 保持冻结。
 - **9.6.40 适配状态**：2026-12-07 对 9.6.40 base.apk 完成全量静态体检，140/140 挂载点 OK、17/17 DexKit 锚点（22 个字符串）OK、0 GONE（APK sha256 `818d012a…`）。9 个 DexKit 字符串全部仍在，无 `remove`，25 条坐标覆盖：AD-01 `s40.x0#g` → `u40.v0#e`；UI-01 `tu0.g#x` → `bv0.g#x`；UI-04 `BaseArkV3Fragment` 的 `bc/Nc/Fc` → `kc/Yc/Qc`、`oq.h#N0` → `oq.h#X0`；UI-05 `SettingActivity#S8/R8` → `V8/U8`、`cg0.h` → `gg0.h`、`ag0.c` → `eg0.d`、`cg0.o$a#y` → `gg0.p$a#z`；UI-07 `do2.c` → `wo2.c`；UI-08 `SettingActivity#T8` → `W8`、`utils.vn` → `utils.wn`、`hs0.d` → `ps0.d`、`js0.r` → `rs0.r`、`zt0.j` → `hu0.j`；UI-09 `utils.vn#L` → `utils.wn#L`；UI-14 `LyricVideoTipsDialog#ic` → `lc`；EN-01 `ic2.e$a#B` → `zc2.d$a#y`、`ic2.f#g/s` → `zc2.e#g/s`、`MyMusicProxyFragment#ic` → `lc`、`utils.bh#s` → `utils.eh#s`。9.6.35 及更早的 profile 保持冻结。
 - **9.6.35 适配状态**：对 9.6.35 base.apk 完成全量静态体检，140/140 挂载点 OK、17/17 DexKit 锚点（22 个字符串）OK、0 GONE。9 个 DexKit 字符串全部仍在，只是宿主类整体改名，因此 profile 无 `remove`，17 条坐标覆盖：UI-04 `dr.h#T0` → `oq.h#N0`（同类 `M0` 已被 3 参方法占用）；UI-05 `th0.h` → `cg0.h`、`rh0.c` → `ag0.c`、`tf0.o$a` → `cg0.o$a`，`SettingActivity#T8/U8` → `S8/R8`；UI-08 `tt0.d` → `hs0.d`、`vt0.r` → `js0.r`、`lv0.j` → `zt0.j`，`SettingActivity#V8` → `T8`（`R8/S8/T8` 三名轮换，不能沿用 9.6.30 同名坐标）；UI-07 `nr2.c` → `do2.c`；UI-01 `fw0.e#q` → `tu0.g#x`；AD-01 `q60.w0` → `s40.x0`；EN-01 `pc2.e$a/pc2.f` → `ic2.e$a/ic2.f`。9.6.30 及更早的 profile 保持冻结。
 - **9.6.22 适配状态**：2026-11-14 对 9.6.22 base.apk 完成全量静态体检，143/143 挂载点 OK、17/17 DexKit 锚点 OK、0 GONE；坐标与 9.6.20 完全一致，因此 anchors.json 的 9.6.22 profile 以 9.6.20 为 base 且无覆盖，运行时由唯一锚点表派生，未做真机逐功能回归。
